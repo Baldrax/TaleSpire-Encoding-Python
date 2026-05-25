@@ -1,13 +1,27 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "talespire-encoding"
-version = "1.2.1"
-description = "Encoding tools for TaleSpire data"
+version = "1.2.2"
+description = "Encoding and decoding tools for TaleSpire data"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Baldrax" }
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Baldrax/TaleSpire-Encoding-Python"
+Repository = "https://github.com/Baldrax/TaleSpire-Encoding-Python"
+
+[project.optional-dependencies]
+dev = [
+    "pytest"
+]
 
 [tool.setuptools]
 packages = ["ts_encoding"]
