@@ -20,7 +20,7 @@ Repository = "https://github.com/Baldrax/TaleSpire-Encoding-Python"
 
 [project.optional-dependencies]
 dev = [
-    "pytest"
+    "pytest==8.3.4"
 ]
 
 [tool.setuptools]
