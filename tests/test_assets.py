@@ -1,5 +1,6 @@
 import pytest
 
+from collections.abc import Mapping
 from tests.conftest import find_talespire_path
 from ts_encoding import assets
 
@@ -12,12 +13,33 @@ TEST_CASES = [
                 "Id": "01c3a210-94fb-449f-8c47-993eda3e7126",
                 "Name": "Grass - Lush",
                 "ColliderBoundsBound": {"m_Center": {"x": 1.0, "y": 0.25, "z": 1.0},
-                                        "m_Extent": {"x": 1.0, "y": 0.25, "z": 1.0}}
-
+                                        "m_Extent": {"x": 1.0, "y": 0.25, "z": 1.0}},
+                "Icon": {
+                    "Region": {
+                        "width": 128.0,
+                        "height": 128.0
+                    }
+                }
             }
         },
         id="Tile: Grass - Lush"
     ),
+    pytest.param(
+        {
+            "uuid": "a990c316-75dd-45dc-9cc3-cfb8bde0a9ff",
+            "assert": {
+                "Id": "a990c316-75dd-45dc-9cc3-cfb8bde0a9ff",
+                "Name": "Castle Ruins Rockpile",
+                "Icon": {
+                    "Region": {
+                        "width": 128.0,
+                        "height": 128.0
+                    }
+                }
+            }
+        },
+        id="Prop: Castle Ruins Rockpile"
+    )
 ]
 
 LIBRARY = None
@@ -50,9 +72,31 @@ def test_library_load(talespire_path):
     assert LIBRARY is not None
 
 
-def assert_data(data: dict, assert_dict: dict):
-    for key, value in assert_dict.items():
-        assert data[key] == value
+def assert_dict_subset(expected: Mapping, actual: Mapping, path: str = "") -> None:
+    """
+    Assert that every key/value in expected exists in actual.
+
+    Nested dictionaries are checked recursively.
+    Extra keys in actual are ignored.
+    """
+    for key, expected_value in expected.items():
+        current_path = f"{path}.{key}" if path else str(key)
+
+        assert key in actual, f"Missing key: {current_path}"
+
+        actual_value = actual[key]
+
+        if isinstance(expected_value, Mapping):
+            assert isinstance(actual_value, Mapping), (
+                f"Expected dict at {current_path}, "
+                f"got {type(actual_value).__name__}"
+            )
+            assert_dict_subset(expected_value, actual_value, current_path)
+        else:
+            assert actual_value == expected_value, (
+                f"Mismatch at {current_path}: "
+                f"expected {expected_value!r}, got {actual_value!r}"
+            )
 
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
@@ -60,4 +104,4 @@ def test_asset_dict(input_data):
     global LIBRARY
     if LIBRARY is None:
         pytest.skip("Library not loaded")
-    assert_data(LIBRARY.asset(input_data["uuid"]).asset_dict, input_data["assert"])
+    assert_dict_subset(input_data["assert"], LIBRARY.asset(input_data["uuid"]).asset_dict)
