@@ -1,19 +1,31 @@
-# TaleSpire-Encoding-Python
-Encoding/Decoding tools for TaleSpire
-
-This repository is just getting started.
+# TaleSpire Encoding
+This is a Python package for encoding and decoding TaleSpire data.
 
 It currently contains two encoding types:
 - Slabs (v1, v2)
 - Creature Blueprints (v1, v2)
 
 ## Installation:
-With pip you can install specific releases.
+Install the latest release from PyPI:
+```bash
+pip install talespire-encoding
 ```
-pip install git+https://github.com/Baldrax/TaleSpire-Encoding-Python.git@vX.X.X
+To upgrade to the latest version:
+```bash
+pip install --upgrade talespire-encoding
 ```
-Replace the version with the version you want to install:
-- [Latest Releases](https://github.com/Baldrax/TaleSpire-Encoding-Python/releases)
+
+### To install a specific version:
+```bash
+pip install talespire-encoding==1.2.3
+```
+
+## Usage:
+The Python import package is `ts_encoding`
+```python
+from ts_encoding.slab import TSSlab
+from ts_encoding.creature_bp import TSCreature
+```
 
 ## Slabs Example usage:
 ```python
