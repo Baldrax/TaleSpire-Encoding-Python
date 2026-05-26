@@ -28,7 +28,7 @@ pip install talespire-encoding==1.2.3
 The Python import package is `ts_encoding`
 ```python
 # Core API
-from ts_encoding import TSSlab, TSCreature, TSAssetLib
+from ts_encoding import TSSlab, TSCreature, TSStatsLink, TSAssetLib
 ```
 
 ## Slabs Example usage:
