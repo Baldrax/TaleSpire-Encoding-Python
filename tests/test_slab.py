@@ -1,6 +1,6 @@
 import pytest
 
-from ts_encoding.slab import TSSlab
+from ts_encoding import TSSlab
 
 TEST_CASES = [
     pytest.param(
