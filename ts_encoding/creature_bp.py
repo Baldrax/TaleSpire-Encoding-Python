@@ -46,12 +46,7 @@ class TSCreature(TSCodingBase):
         Args:
             url: The Creature Blueprint URL as copied from a TaleSpire Creature.
         """
-        # Extract just the code from the URL, this is the last element after splitting via "/"
-        # Then replace "_" with "/" after extracting the code.
-        #  This was likely done so the URL could be formed properly, the encoded string may contain "/" characters
-        #  which are swapped to "_" characters which must not be used by base64 encoding.
-        #  So they need to be swapped back.
-        self._code = url.split("/")[-1].replace("_", "/")  # The code is stored if needed later.
+        self._code_from_url(url)
         self._decode()
 
     def _decode_steps(self) -> None:
@@ -256,14 +251,10 @@ class TSCreature(TSCodingBase):
         Returns:
             str: The Creature Blueprint URL.
         """
-        if force_encode_version:
-            self._encode_version = force_encode_version
-        elif match_input_version:
-            self._encode_version = self._version
-        self._encode(do_b64encode=False)
-        encoded_data = base64.b64encode(bytes(self._binary_data)).decode().replace("/", "_")
-        url = f"talespire://creature-blueprint/{encoded_data}"
-        return url
+        return self._encode_to_url(
+            "creature-blueprint",
+            match_input_version=match_input_version,
+            force_encode_version=force_encode_version)
 
     def _encode_name(self) -> None:
         """Encodes the name and packs it into the binary data."""
