@@ -1,4 +1,4 @@
-__version__ = "1.2.4"
+__version__ = "1.2.5"
 
 from .exceptions import (
     SlabExceedsSizeLimit,
@@ -11,11 +11,13 @@ from .exceptions import (
 from .slab import TSSlab
 from .creature_bp import TSCreature
 from .assets import TSAssetLib
+from .stat_names import TSStatsLink
 
 _CORE_API = [
     "TSSlab",
     "TSCreature",
     "TSAssetLib",
+    "TSStatsLink"
 ]
 
 _EXCEPTIONS_API = [

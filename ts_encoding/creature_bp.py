@@ -3,12 +3,18 @@ Encoding Schemes for TaleSpire Blueprints
 The blueprint url scheme is documented here:
 https://talespire.com/url-scheme
 """
+from __future__ import annotations
 
 import base64
 import struct
 
 from ts_encoding.common import TSCodingBase
 
+# The reason the DEFAULT_BP_VERSION is 1 instead of 2 is, it is not currently possible to create a v2 blueprint
+# outside of TaleSpire. It requires a Content Pack UUID which is not readily available outside of TaleSpire.
+# v1 does not require the Content Pack UUID but only supports stock minis, nothing from external repositories.
+DEFAULT_BP_VERSION = 1 # This is the default version of new Blueprints being created.
+BP_VERSIONS = [1, 2] # List of supported versions
 
 class TSCreature(TSCodingBase):
     """
@@ -20,7 +26,7 @@ class TSCreature(TSCodingBase):
         Initializes the blueprint data to a default state.
         """
         self.data = {
-            "version": 1,
+            "version": DEFAULT_BP_VERSION,
             "name": "",
             "content_packs": [],
             "morph_ids": [],
@@ -43,12 +49,7 @@ class TSCreature(TSCodingBase):
         Args:
             url: The Creature Blueprint URL as copied from a TaleSpire Creature.
         """
-        # Extract just the code from the URL, this is the last element after splitting via "/"
-        # Then replace "_" with "/" after extracting the code.
-        #  This was likely done so the URL could be formed properly, the encoded string may contain "/" characters
-        #  which are swapped to "_" characters which must not be used by base64 encoding.
-        #  So they need to be swapped back.
-        self._code = url.split("/")[-1].replace("_", "/")  # The code is stored if needed later.
+        self._code_from_url(url)
         self._decode()
 
     def _decode_steps(self) -> None:
@@ -221,14 +222,12 @@ class TSCreature(TSCodingBase):
         self._offset += 8
         return value, v_max
 
-    def _encode(self) -> None:
+    def _encode_steps(self) -> None:
         """
         The steps to encode the data.
         Each step is broken down to a single line or method for ease of debugging and updating the schema.
         After this is run the entire blueprint should be encoded and stored in `self.binary_data`.
         """
-        self._binary_data = bytearray()
-
         version = self.data["version"]
 
         self._pack_u16(version)
@@ -255,14 +254,10 @@ class TSCreature(TSCodingBase):
         Returns:
             str: The Creature Blueprint URL.
         """
-        if force_encode_version:
-            self._encode_version = force_encode_version
-        elif match_input_version:
-            self._encode_version = self._version
-        self._encode()
-        encoded_data = base64.b64encode(bytes(self._binary_data)).decode().replace("/", "_")
-        url = f"talespire://creature-blueprint/{encoded_data}"
-        return url
+        return self._encode_to_url(
+            "creature-blueprint",
+            match_input_version=match_input_version,
+            force_encode_version=force_encode_version)
 
     def _encode_name(self) -> None:
         """Encodes the name and packs it into the binary data."""

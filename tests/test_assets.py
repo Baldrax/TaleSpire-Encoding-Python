@@ -2,7 +2,7 @@ import pytest
 
 from collections.abc import Mapping
 from tests.conftest import find_talespire_path
-from ts_encoding import assets
+from ts_encoding import assets, TSAssetLib
 
 
 class ANY_VALUE:
@@ -96,7 +96,7 @@ def test_index_loading(talespire_path):
 
 def test_library_load(talespire_path):
     global LIBRARY
-    LIBRARY = assets.TSAssetLib(talespire_path)
+    LIBRARY = TSAssetLib(talespire_path)
 
     assert LIBRARY is not None
 

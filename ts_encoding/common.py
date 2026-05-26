@@ -13,7 +13,7 @@ import uuid
 
 class TSCodingBase:
     """
-    A Base Class to Decode and Encode a TaleSpire content.
+    A Base Class to Decode and Encode TaleSpire content.
 
     For Decoding:
     The class stores the binary data and an offset which represents the current position/index we are at in the
@@ -39,6 +39,20 @@ class TSCodingBase:
             "version": 1,
         }
 
+    def _code_from_url(self, url: str) -> None:
+        """
+        Strip out the code from a TaleSpire URL into the `_code` attribute.
+
+        Args:
+            url: The URL as copied from TaleSpire.
+        """
+        # Extract just the code from the URL, this is the last element after splitting via "/"
+        # Then replace "_" with "/" after extracting the code.
+        #  This was likely done so the URL could be formed properly, the encoded string may contain "/" characters
+        #  which are swapped to "_" characters which must not be used by base64 encoding.
+        #  So they need to be swapped back.
+        self._code = url.split("/")[-1].replace("_", "/")  # The code is stored in the class.
+
     def _decode(self) -> None:
         """
         Preps self._code into self._binary_data then runs self._decode_steps()
@@ -56,14 +70,15 @@ class TSCodingBase:
         """
         pass
 
-    def _encode(self) -> None:
+    def _encode(self, do_b64encode: bool = True) -> None:
         """
         Resets self._binary_data, runs self._encode_steps and encodes the new binary data to self._code
         It is up to the subclass to reveal self._code to the user or application.
         """
         self._binary_data = bytearray()
         self._encode_steps()
-        self._code = base64.b64encode(self._binary_data)
+        if do_b64encode:
+            self._code = base64.b64encode(self._binary_data)
 
     def _encode_steps(self) -> None:
         """
@@ -72,6 +87,28 @@ class TSCodingBase:
         When the steps are complete everything in `self.data` should be packed into `self._binary_data`
         """
         pass
+
+    def _encode_to_url(self, url_key: str, match_input_version: bool = True, force_encode_version: int | None = None) -> str:
+        """
+        Encode the data to a TaleSpire URL.
+
+        Args:
+            url_key: The identifier for the URL ["creature-blueprint", "stat-names"]
+            match_input_version: Version will match the version set in `data`
+                If set to False it will use the latest version.
+            force_encode_version: Force encoding to be in a specific version.
+
+        Returns:
+            str: The Encoded TaleSpire URL.
+        """
+        if force_encode_version:
+            self._encode_version = force_encode_version
+        elif match_input_version:
+            self._encode_version = self._version
+        self._encode(do_b64encode=False)
+        encoded_data = base64.b64encode(bytes(self._binary_data)).decode().replace("/", "_")
+        url = f"talespire://{url_key}/{encoded_data}"
+        return url
 
     def _unpack_u8(self) -> int:
         """Unpacks a u8 - Unsigned 8-bit integer (1 byte)"""
