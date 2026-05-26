@@ -56,14 +56,15 @@ class TSCodingBase:
         """
         pass
 
-    def _encode(self) -> None:
+    def _encode(self, do_b64encode: bool = True) -> None:
         """
         Resets self._binary_data, runs self._encode_steps and encodes the new binary data to self._code
         It is up to the subclass to reveal self._code to the user or application.
         """
         self._binary_data = bytearray()
         self._encode_steps()
-        self._code = base64.b64encode(self._binary_data)
+        if do_b64encode:
+            self._code = base64.b64encode(self._binary_data)
 
     def _encode_steps(self) -> None:
         """
