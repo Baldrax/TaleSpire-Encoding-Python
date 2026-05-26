@@ -10,6 +10,9 @@ import struct
 
 from ts_encoding.common import TSCodingBase
 
+# The reason the DEFAULT_BP_VERSION is 1 instead of 2 is, it is not currently possible to create a v2 blueprint
+# outside of TaleSpire. It requires a Content Pack UUID which is not readily available outside of TaleSpire.
+# v1 does not require the Content Pack UUID but only supports stock minis, nothing from external repositories.
 DEFAULT_BP_VERSION = 1 # This is the default version of new Blueprints being created.
 BP_VERSIONS = [1, 2] # List of supported versions
 
