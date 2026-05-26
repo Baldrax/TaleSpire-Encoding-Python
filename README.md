@@ -1,9 +1,10 @@
 # TaleSpire Encoding
 This is a Python package for encoding and decoding TaleSpire data.
 
-It currently contains two encoding types:
+It currently supports the following encoding types:
 - Slabs (v1, v2)
 - Creature Blueprints (v1, v2)
+- Stats Links (v1)
 
 It also contains tools for reading in TaleSpire Assets. This requires a path to the
 installation location of TaleSpire on your machine.
@@ -143,4 +144,28 @@ bp.data["stats"][0] = {"max": 100.0, "value": 100.0}  # Changes hp to 100
 new_url = bp.encode_url()
 
 print(new_url)  # You can copy/paste this new URL into TaleSpire
+```
+
+## Stats Link Example Usage:
+```python
+from ts_encoding import TSStatsLink
+from pprint import pprint
+
+# Example from the TaleSpire 5e Creature Blueprint Database
+stats_link_url = "talespire://stat-names/AQAIAkFDBVNwZWVkB1NUUiBNb2QHREVYIE1vZAdDT04gTW9kB0lOVCBNb2QHV0lTIE1vZAdDSEEgTW9k"
+
+stats = TSStatsLink()
+stats.decode_url(stats_link_url)
+pprint(stats.data)
+
+# To create a stats link from scratch
+new_stats = TSStatsLink()
+new_stats.data["num_stats"] = 8
+new_stats.data["names"] = [
+    "AC", "CMD", "STR", "DEX", "CON", "INT", "WIS", "CHA"
+]
+
+new_url = new_stats.encode_url()
+
+print(new_url) # You can copy/paste this URL into TaleSpire to import your stats.
 ```
