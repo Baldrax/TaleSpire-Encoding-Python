@@ -4,6 +4,12 @@ from collections.abc import Mapping
 from tests.conftest import find_talespire_path
 from ts_encoding import assets
 
+
+class ANY_VALUE:
+    """Sentinel meaning: key must exist, value does not matter."""
+    pass
+
+
 # These tests should ensure that the index.json data stays consistent.
 TEST_CASES = [
     pytest.param(
@@ -30,8 +36,30 @@ TEST_CASES = [
             "assert": {
                 "Id": "a990c316-75dd-45dc-9cc3-cfb8bde0a9ff",
                 "Name": "Castle Ruins Rockpile",
+                "IsDeprecated": ANY_VALUE,
+                "GroupTag": ANY_VALUE,
+                "Tags": ANY_VALUE,
+                "Folder": ANY_VALUE,
+                "Assets": ANY_VALUE,
+                "IsInteractable": ANY_VALUE,
+                "ColliderBoundsBound": {
+                    "m_Center": {
+                        "x": ANY_VALUE,
+                        "y": ANY_VALUE,
+                        "z": ANY_VALUE
+                    },
+                    "m_Extent": {
+                        "x": ANY_VALUE,
+                        "y": ANY_VALUE,
+                        "z": ANY_VALUE
+                    }
+                },
                 "Icon": {
+                    "AtlasIndex": ANY_VALUE,
                     "Region": {
+                        "serializedVersion": ANY_VALUE,
+                        "x": ANY_VALUE,
+                        "y": ANY_VALUE,
                         "width": 128.0,
                         "height": 128.0
                     }
@@ -43,6 +71,7 @@ TEST_CASES = [
 ]
 
 LIBRARY = None
+
 
 @pytest.fixture(scope="session")
 def talespire_path():
@@ -85,6 +114,9 @@ def assert_dict_subset(expected: Mapping, actual: Mapping, path: str = "") -> No
         assert key in actual, f"Missing key: {current_path}"
 
         actual_value = actual[key]
+
+        if expected_value is ANY_VALUE:
+            continue
 
         if isinstance(expected_value, Mapping):
             assert isinstance(actual_value, Mapping), (
