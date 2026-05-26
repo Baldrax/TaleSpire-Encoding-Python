@@ -81,7 +81,8 @@ class TSStat(TSCodingBase):
         """Encodes the stat names and packs them into the binary data."""
         stat_names = self.data["names"]
 
-        for name in stat_names:
+        for n in range(self.data["num_stats"]):
+            name = stat_names[n]
             if name is None or name == "":
                 self._pack_u8(255)
                 return
@@ -108,5 +109,5 @@ class TSStat(TSCodingBase):
             self._encode_version = self._version
         self._encode(do_b64encode=False)
         encoded_data = base64.b64encode(bytes(self._binary_data)).decode().replace("/", "_")
-        url = f"talespire://stat_name/{encoded_data}"
+        url = f"talespire://stat-names/{encoded_data}"
         return url
