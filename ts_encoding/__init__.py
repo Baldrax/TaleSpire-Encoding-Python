@@ -8,10 +8,25 @@ from .exceptions import (
     InvalidAssetType
 )
 
-__all__ = [
+from .slab import TSSlab
+from .creature_bp import TSCreature
+from .assets import TSAssetLib
+
+_CORE_API = [
+    "TSSlab",
+    "TSCreature",
+    "TSAssetLib",
+]
+
+_EXCEPTIONS_API = [
     "SlabExceedsSizeLimit",
     "BadSlabCode",
     "UnsupportedSlabVersion",
     "InvalidTaleSpireDirectory",
-    "InvalidAssetType"
+    "InvalidAssetType",
+]
+
+__all__ = [
+    _CORE_API
+    + _EXCEPTIONS_API
 ]

@@ -5,6 +5,9 @@ It currently contains two encoding types:
 - Slabs (v1, v2)
 - Creature Blueprints (v1, v2)
 
+It also contains tools for reading in TaleSpire Assets. This requires a path to the
+installation location of TaleSpire on your machine.
+
 ## Installation:
 Install the latest release from PyPI:
 ```bash
@@ -23,13 +26,13 @@ pip install talespire-encoding==1.2.3
 ## Usage:
 The Python import package is `ts_encoding`
 ```python
-from ts_encoding.slab import TSSlab
-from ts_encoding.creature_bp import TSCreature
+# Core API
+from ts_encoding import TSSlab, TSCreature, TSAssetLib
 ```
 
 ## Slabs Example usage:
 ```python
-from ts_encoding.slab import TSSlab
+from ts_encoding import TSSlab
 
 example_slab_code = ("H4sIAAAAAAAACjv369xFJgZGBgYGgUWHGX9Pme/S4z7T7pZ"
                      "doRonUGwCSIKhgRFMS0L4DTwMDCcYwOIsDBDADOZLQsRB8g"
@@ -118,7 +121,7 @@ new_slab_code = new_slab.encode_slab()
 
 ## Creature Blueprint Example usage:
 ```python
-from ts_encoding.creature_bp import TSCreature
+from ts_encoding import TSCreature
 from pprint import pprint
 
 url_from_TS = ("talespire://creature-blueprint/"
