@@ -83,13 +83,12 @@ class TSStat(TSCodingBase):
 
         for n in range(self.data["num_stats"]):
             name = stat_names[n]
-            if name is None or name == "":
+            if name is None:
                 self._pack_u8(255)
-                return
-
-            encoded_name = name.encode("utf-8")
-            self._pack_u8(len(encoded_name))
-            self._binary_data.extend(encoded_name)
+            else:
+                encoded_name = name.encode("utf-8")
+                self._pack_u8(len(encoded_name))
+                self._binary_data.extend(encoded_name)
 
     def encode_url(self, match_input_version: bool = True, force_encode_version: int | None = None) -> str:
         """
