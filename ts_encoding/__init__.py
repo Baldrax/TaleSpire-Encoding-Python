@@ -11,13 +11,13 @@ from .exceptions import (
 from .slab import TSSlab
 from .creature_bp import TSCreature
 from .assets import TSAssetLib
-from .stat_names import TSStat
+from .stat_names import TSStatsLink
 
 _CORE_API = [
     "TSSlab",
     "TSCreature",
     "TSAssetLib",
-    "TSStat"
+    "TSStatsLink"
 ]
 
 _EXCEPTIONS_API = [

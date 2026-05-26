@@ -1,5 +1,5 @@
 import pytest
-from ts_encoding.stat_names import TSStat
+from ts_encoding import TSStatsLink
 
 TEST_CASES = [
     pytest.param(
@@ -68,7 +68,7 @@ def assert_data(data: dict, assert_dict: dict):
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_decode(input_data):
     # Test that various parameters decode as expected.
-    stat = TSStat()
+    stat = TSStatsLink()
     stat.decode_url(input_data["url"])
     assert_data(stat.data, input_data["assert"])
 
@@ -76,7 +76,7 @@ def test_decode(input_data):
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_encode(input_data):
     # Test that re-encoding the data results in the same URL
-    stat = TSStat()
+    stat = TSStatsLink()
     original_url = input_data["url"]
     stat.decode_url(original_url)
     new_url = stat.encode_url()

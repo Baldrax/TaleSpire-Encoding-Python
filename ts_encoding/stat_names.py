@@ -12,7 +12,7 @@ from ts_encoding.common import TSCodingBase
 DEFAULT_STAT_VERSION = 1 # This is the default version of new stats being created.
 STAT_VERSIONS = [1] # List of supported versions
 
-class TSStat(TSCodingBase):
+class TSStatsLink(TSCodingBase):
     """Class to Encode and Decode TaleSpire Stat Name Links."""
 
     def _init_data(self) -> None:
