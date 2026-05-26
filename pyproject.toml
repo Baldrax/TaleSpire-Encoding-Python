@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "talespire-encoding"
-version = "1.2.3"
+version = "1.2.4"
 description = "Encoding and decoding tools for TaleSpire data"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,7 +20,7 @@ Repository = "https://github.com/Baldrax/TaleSpire-Encoding-Python"
 
 [project.optional-dependencies]
 dev = [
-    "pytest"
+    "pytest==8.3.4"
 ]
 
 [tool.setuptools]
