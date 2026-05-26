@@ -13,7 +13,7 @@ import uuid
 
 class TSCodingBase:
     """
-    A Base Class to Decode and Encode a TaleSpire content.
+    A Base Class to Decode and Encode TaleSpire content.
 
     For Decoding:
     The class stores the binary data and an offset which represents the current position/index we are at in the
