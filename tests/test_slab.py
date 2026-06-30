@@ -1,3 +1,5 @@
+"""Tests for TaleSpire slab decoding and encoding."""
+
 import pytest
 
 from ts_encoding import TSSlab
@@ -40,12 +42,14 @@ TEST_CASES = [
 
 
 def assert_data(data: dict, assert_dict: dict):
+    """Assert that decoded slab data contains expected values."""
     for key, value in assert_dict.items():
         assert data[key] == value
 
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_decode(input_data):
+    """Verify slab codes decode into expected data."""
     # Test that various parameters decode as expected.
     slab = TSSlab()
     slab.decode_slab(input_data["slab_code"])
@@ -54,6 +58,7 @@ def test_decode(input_data):
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_encode(input_data):
+    """Verify slab codes preserve expected data after re-encoding."""
     # Test that decoding and re-encoding the data results in the same results
     slab = TSSlab()
     original_slab_code = input_data["slab_code"]

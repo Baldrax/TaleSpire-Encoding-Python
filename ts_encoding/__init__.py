@@ -1,3 +1,5 @@
+"""Public package interface for TaleSpire encoding helpers."""
+
 __version__ = "1.2.5"
 
 from .exceptions import (

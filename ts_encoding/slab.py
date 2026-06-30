@@ -21,10 +21,14 @@ SLAB_SIZE_LIMIT = 30720 # The limit in kB that a slab can be encoded as.
 
 class TSSlab(TSCodingBase):
     """
-    A Class to Decode and Encode a TaleSpire Slab.
+    Decode and encode TaleSpire slab strings.
+
+    Decoded slab data is stored in ``data`` as layouts and instances. The same
+    structure can be edited and encoded back into a pasteable TaleSpire slab.
     """
 
     def __init__(self):
+        """Initialize slab-specific encoder and decoder state."""
         super().__init__()
         self._layout_count = 0
         self._force_version = None
@@ -72,14 +76,14 @@ class TSSlab(TSCodingBase):
             self._decode_instances_v2()
 
     def _decompress_data(self) -> None:
-        """Unzip the Data."""
+        """Decompress the gzip-compressed slab payload."""
         try:
             self._binary_data = gzip.decompress(self._binary_data)
         except gzip.BadGzipFile:
             raise BadSlabCode("Failed to decompress the slab code, corrupt code or not a TS Slab Code.")
 
     def _decode_magic_number(self) -> None:
-        """Unpack and verify the magic number."""
+        """Unpack and validate the TaleSpire slab magic number."""
         self.data["magic_num"] = self._unpack_u32()
 
         if self.data["magic_num"] != SLAB_MAGIC_NUM:
@@ -88,7 +92,7 @@ class TSSlab(TSCodingBase):
                               f"\tInstead of: {SLAB_MAGIC_NUM}")
 
     def _decode_version(self) -> None:
-        """Unpack and verify the slab version."""
+        """Unpack and validate the slab version."""
         self._version = self._unpack_u16()  # Unpack the version of the slab so we know which schema to use.
         self.data["version"] = self._version
         if self._version not in SLAB_VERSIONS:
@@ -96,7 +100,7 @@ class TSSlab(TSCodingBase):
                                          f"valid slab versions are [{', '.join(str(x) for x in SLAB_VERSIONS)}]")
 
     def _decode_layouts(self) -> None:
-        """Unpack all of the UUID layouts."""
+        """Decode layout records and initialize each layout's instance list."""
         for n in range(self._layout_count):
             uuid = self._unpack_slab_uuid()
             asset_count = self._unpack_u16()
@@ -111,7 +115,7 @@ class TSSlab(TSCodingBase):
             )
 
     def _decode_instances_v1(self) -> None:
-        """Decode the v1 slab format Instances."""
+        """Decode v1 slab instances with position, size, and rotation data."""
         for asset in self.data["layouts"]:
             for n in range(asset["instance_count"]):
                 pos = struct.unpack_from("<3f", self._binary_data, self._offset)  # 3 floats
@@ -136,7 +140,7 @@ class TSSlab(TSCodingBase):
                 asset["instances"].append(instance_data)
 
     def _decode_instances_v2(self) -> None:
-        """Decode the v2 slab format instances."""
+        """Decode v2 slab instances from packed transform values."""
         for asset in self.data["layouts"]:
             for n in range(asset["instance_count"]):
                 packed_transform = self._unpack_u64()
@@ -199,7 +203,7 @@ class TSSlab(TSCodingBase):
         self._binary_data = gzip.compress(self._binary_data, compresslevel=9)
 
     def _encode_layouts(self) -> None:
-        """Encode the UUID Layouts."""
+        """Encode layout UUIDs, instance counts, and reserved values."""
         for layout in self.data["layouts"]:
             uuid_str = layout["uuid"]
             if "reserved" in layout.keys():
@@ -212,7 +216,7 @@ class TSSlab(TSCodingBase):
             self._pack_u16(reserved)
 
     def _encode_instances_v1(self) -> None:
-        """Encode the v1 slab format instances."""
+        """Encode v1 slab instances with position, size, and rotation data."""
         for asset in self.data["layouts"]:
             for data in asset["instances"]:
                 pos = (data["pos_x"], data["pos_y"], data["pos_z"])
@@ -225,7 +229,7 @@ class TSSlab(TSCodingBase):
                 self._binary_data.extend(struct.pack("3x"))  # 3 bytes of empty data
 
     def _encode_instances_v2(self) -> None:
-        """Encode the v2 slab format instances."""
+        """Encode v2 slab instances into packed transform values."""
         offset_x = offset_y = offset_z = 0
         if self.data["version"] == 1:
             # Attempt to convert v1 slabs to v2 slabs

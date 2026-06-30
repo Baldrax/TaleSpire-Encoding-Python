@@ -1,3 +1,5 @@
+"""Shared test helpers for locating a local TaleSpire installation."""
+
 from __future__ import annotations
 
 import os
@@ -5,6 +7,7 @@ import sys
 from pathlib import Path
 
 def find_talespire_path() -> Path | None:
+    """Return a detected TaleSpire install path, or None when unavailable."""
     # If the path is set in the environment.
     talespire_path_env = os.environ.get("TALESPIRE_PATH")
     if talespire_path_env:

@@ -1,3 +1,5 @@
+"""Tests for TaleSpire stat-name link decoding and encoding."""
+
 import pytest
 from ts_encoding import TSStatsLink
 
@@ -61,12 +63,14 @@ TEST_CASES = [
 
 
 def assert_data(data: dict, assert_dict: dict):
+    """Assert that decoded stat-name data contains expected values."""
     for key, value in assert_dict.items():
         assert data[key] == value
 
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_decode(input_data):
+    """Verify stat-name URLs decode into expected data."""
     # Test that various parameters decode as expected.
     stat = TSStatsLink()
     stat.decode_url(input_data["url"])
@@ -75,6 +79,7 @@ def test_decode(input_data):
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_encode(input_data):
+    """Verify stat-name data re-encodes to the original URL."""
     # Test that re-encoding the data results in the same URL
     stat = TSStatsLink()
     original_url = input_data["url"]
