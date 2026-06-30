@@ -11,7 +11,11 @@ import gzip
 import struct
 
 from ts_encoding.common import TSCodingBase
-from ts_encoding import SlabExceedsSizeLimit, BadSlabCode, UnsupportedSlabVersion
+from ts_encoding.exceptions import (
+    BadSlabCode,
+    SlabExceedsSizeLimit,
+    UnsupportedSlabVersion,
+)
 
 DEFAULT_SLAB_VERSION = 2 # This is the default version of new slabs being created.
 SLAB_VERSIONS = [1,2] # List of supported versions
@@ -144,7 +148,7 @@ class TSSlab(TSCodingBase):
         for asset in self.data["layouts"]:
             for n in range(asset["instance_count"]):
                 packed_transform = self._unpack_u64()
-                unused = (packed_transform >> 59) & 0b11111
+                unused = (packed_transform >> 59) & 0b11111  # noqa: F841
                 rot = (packed_transform >> 54) & 0b11111
                 pos_z = (packed_transform >> 36) & 0x3FFFF
                 pos_y = (packed_transform >> 18) & 0x3FFFF
@@ -223,10 +227,10 @@ class TSSlab(TSCodingBase):
                 size = (data["size_x"], data["size_y"], data["size_z"])
                 rot = int(data["degrees"]/22.5)
 
-                self._binary_data.extend(struct.pack("<3f", *pos))
-                self._binary_data.extend(struct.pack("<3f", *size))
+                self._binary_data += struct.pack("<3f", *pos)
+                self._binary_data += struct.pack("<3f", *size)
                 self._pack_u8(rot)
-                self._binary_data.extend(struct.pack("3x"))  # 3 bytes of empty data
+                self._binary_data += struct.pack("3x")  # 3 bytes of empty data
 
     def _encode_instances_v2(self) -> None:
         """Encode v2 slab instances into packed transform values."""

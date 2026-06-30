@@ -5,8 +5,8 @@ https://talespire.com/url-scheme
 """
 from __future__ import annotations
 
-import base64
 import struct
+from typing import TypeAlias, TypedDict
 
 from ts_encoding.common import TSCodingBase
 
@@ -16,6 +16,40 @@ from ts_encoding.common import TSCodingBase
 DEFAULT_BP_VERSION = 1 # This is the default version of new Blueprints being created.
 BP_VERSIONS = [1, 2] # List of supported versions
 
+
+class CreatureStat(TypedDict):
+    """TypedDict for CreatureStat"""
+    value: float
+    max: float
+
+
+class SlotOverride(TypedDict):
+    """TypedDict for SlotOverride"""
+    id: str
+    index: int
+
+
+MorphId: TypeAlias = tuple[int | None, str]
+
+
+class CreatureData(TypedDict):
+    """TypedDict for CreatureData"""
+    version: int
+    name: str
+    content_packs: list[str]
+    morph_ids: list[MorphId]
+    active_morph_index: int
+    morph_scales: list[float]
+    reserved0: list[int] | tuple[int, ...]
+    reserved1: list[int] | tuple[int, ...]
+    stats: list[CreatureStat]
+    torch_enabled: bool
+    explicitly_hidden: bool
+    flying_enabled: bool
+    slot_overrides: list[SlotOverride]
+    active_emote_ids: list[str]
+
+
 class TSCreature(TSCodingBase):
     """
     Decode and encode TaleSpire creature blueprint URLs.
@@ -23,6 +57,7 @@ class TSCreature(TSCodingBase):
     Decoded blueprint data is stored in ``data`` using plain Python values so
     callers can inspect or modify it before encoding a new URL.
     """
+    data: CreatureData
 
     def _init_data(self) -> None:
         """
@@ -37,7 +72,7 @@ class TSCreature(TSCodingBase):
             "morph_scales": [1.0] * 10,
             "reserved0": [0] * 8,
             "reserved1": [0] * 3,
-            "stats": [{"max": 0, "value": 0}] * 9,
+            "stats": [{"max": 0, "value": 0} for _ in range(9)],
             "torch_enabled": False,
             "explicitly_hidden": False,
             "flying_enabled": False,
@@ -228,7 +263,7 @@ class TSCreature(TSCodingBase):
         # Set the active emote ids
         self.data["active_emote_ids"] = active_emote_ids
 
-    def _unpack_stat(self) -> (float, float):
+    def _unpack_stat(self) -> tuple[float, float]:
         """
         Unpacks a stat, this is stored as two 32-bit floats.
 
@@ -286,7 +321,7 @@ class TSCreature(TSCodingBase):
 
         encoded_name = name.encode("utf-8")
         self._pack_u8(len(encoded_name))
-        self._binary_data.extend(encoded_name)
+        self._binary_data += encoded_name
 
     def _encode_content_packs(self) -> None:
         """Encode v2 content-pack URIs and append them to the binary data."""
@@ -303,7 +338,7 @@ class TSCreature(TSCodingBase):
                 raise ValueError(f"URI exceeds 65535 bytes: {uri}")
 
             self._pack_u16(len(encoded_uri))
-            self._binary_data.extend(encoded_uri)
+            self._binary_data += encoded_uri
 
     def _encode_morph_ids(self) -> None:
         """Encode morph IDs and optional content-pack indexes."""
@@ -320,12 +355,12 @@ class TSCreature(TSCodingBase):
         for i, scale in enumerate(self.data["morph_scales"]):
             scale_bits = int(scale * 4) & 0b111111
             packed_morph_scales |= (scale_bits << (i * 6))
-        self._binary_data.extend(struct.pack("<Q", packed_morph_scales))
+        self._binary_data += struct.pack("<Q", packed_morph_scales)
 
     def _encode_reserved(self) -> None:
         """Pack preserved reserved values back into the binary data."""
         reserved = self.data["reserved0"] + self.data["reserved1"]
-        self._binary_data.extend(struct.pack("<8H3B", *reserved))
+        self._binary_data += struct.pack("<8H3B", *reserved)
 
     def _encode_stats(self) -> None:
         """Pack all creature stat value and max pairs."""
@@ -356,7 +391,7 @@ class TSCreature(TSCodingBase):
         for emote_id in active_emote_ids:
             self._pack_uuid(emote_id)
 
-    def _pack_stat(self, stat_tuple: (float, float)) -> None:
+    def _pack_stat(self, stat_tuple: tuple[float, float]) -> None:
         """
         Packs a stat, as two 32-bit floats.
 
@@ -364,4 +399,4 @@ class TSCreature(TSCodingBase):
             stat_tuple: A tuple containing two floats ( Value, Max Value )
         """
         value, v_max = stat_tuple
-        self._binary_data.extend(struct.pack("<ff", value, v_max))
+        self._binary_data += struct.pack("<ff", value, v_max)

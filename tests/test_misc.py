@@ -1,10 +1,10 @@
 """Miscellaneous package metadata tests."""
 
-import tomllib
-
 from pathlib import Path
 
+import tomllib
 import ts_encoding
+
 
 def test_version_matches_pyproject():
     """Sanity check to make sure we update the version in both places before releasing."""

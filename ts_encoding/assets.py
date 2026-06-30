@@ -6,10 +6,9 @@ It utilizes the `index.json` files within the installed location to get asset in
 from __future__ import annotations
 
 import json
-
 from pathlib import Path
 
-from ts_encoding import InvalidTaleSpireDirectory, InvalidAssetType
+from ts_encoding.exceptions import InvalidAssetType, InvalidTaleSpireDirectory
 
 
 def get_asset_index_paths(ts_basedir: Path | str) -> list[Path]:

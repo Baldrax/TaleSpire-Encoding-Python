@@ -1,10 +1,10 @@
 """Tests for loading TaleSpire asset indexes and asset metadata."""
 
-import pytest
-
 from collections.abc import Mapping
+
+import pytest
 from tests.conftest import find_talespire_path
-from ts_encoding import assets, TSAssetLib
+from ts_encoding import TSAssetLib, assets
 
 
 class ANY_VALUE:

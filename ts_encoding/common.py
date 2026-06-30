@@ -28,7 +28,7 @@ class TSCodingBase:
         self._version = 0
         self._encode_version = 2
         self._code = None
-        self._binary_data = None
+        self._binary_data = bytes
         self._offset = 0
 
     def _init_data(self) -> None:
@@ -161,7 +161,7 @@ class TSCodingBase:
 
     def _unpack_uuid(self) -> str:
         """Unpacks a UUID - 128-bit identifier (16 bytes)"""
-        result, = struct.unpack_from(f"16s", self._binary_data, self._offset)
+        result, = struct.unpack_from("16s", self._binary_data, self._offset)
         self._offset += 16
         return str(uuid.UUID(bytes=result))
 
@@ -188,7 +188,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data.extend(struct.pack("<B", value))
+        self._binary_data += struct.pack("<B", value)
 
     def _pack_u16(self, value: int) -> None:
         """
@@ -197,7 +197,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data.extend(struct.pack("<H", value))
+        self._binary_data += struct.pack("<H", value)
 
     def _pack_u32(self, value: int) -> None:
         """
@@ -206,7 +206,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data.extend(struct.pack("<I", value))
+        self._binary_data += struct.pack("<I", value)
 
     def _pack_u64(self, value: int) -> None:
         """
@@ -215,7 +215,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data.extend(struct.pack("<Q", value))
+        self._binary_data += struct.pack("<Q", value)
 
     def _pack_uuid(self, uuid_str: str) -> None:
         """
@@ -224,7 +224,7 @@ class TSCodingBase:
         Args:
             uuid_str: The UUID string.
         """
-        self._binary_data.extend(uuid.UUID(uuid_str).bytes)
+        self._binary_data += uuid.UUID(uuid_str).bytes
 
     def _pack_slab_uuid(self, uuid_str: str):
         """
@@ -237,10 +237,10 @@ class TSCodingBase:
 
         node_bytes = fields[5].to_bytes(6, byteorder="big")
 
-        self._binary_data.extend(struct.pack(
+        self._binary_data += struct.pack(
             "<IHH8B",
             fields[0], fields[1], fields[2], fields[3], fields[4], *node_bytes
-        ))
+        )
 
     def _pack_i32(self, value: int):
         """
@@ -249,4 +249,4 @@ class TSCodingBase:
         Args:
             value: The integer to pack.
         """
-        self._binary_data.extend(struct.pack("<i", value))
+        self._binary_data += struct.pack("<i", value)

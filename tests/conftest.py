@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 
+
 def find_talespire_path() -> Path | None:
     """Return a detected TaleSpire install path, or None when unavailable."""
     # If the path is set in the environment.
