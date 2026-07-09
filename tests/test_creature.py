@@ -86,6 +86,52 @@ TEST_CASES = [
         },
         id="All Meeples as Morphs - bp(v2)"
     ),
+    pytest.param(
+        {
+            "url": "talespire://creature-blueprint/AwD_AQAAACEAOmExMjcxNGQ3MzU1NWE3NGY4MmQ3NGNhMWU3NWVkYmZkAQAAAA"
+                   "DGusxSl7tiSo64iy_2RZZQAAgAAAAAAAAAPHjw4MGDBw8ePHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIEEAACBBAAAgQQA"
+                   "AIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAAaYlZoACj_5L"
+                   "ujBOvpVTbAU=",
+            "assert": {
+                "name": "",
+                "active_emote_ids": ["a6256680-028f-fe4b-ba30-4ebe95536c05"],
+                "morph_ranges": [6.0] * 10,
+            }
+        },
+        id="Prone False Hydra - bp(v3)"
+    ),
+    pytest.param(
+        {
+            "url": "talespire://creature-blueprint/AwALRG9vbWVkIFRyb2cBAAAAIQA6YTEyNzE0ZDczNTU1YTc0ZjgyZDc0Y2ExZTc"
+                   "1ZWRiZmQBAAAAAJCd0qf8TvlJjLkCjpgkOCEABAAAAAAAAAA8ePDgwYMHDx48eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQ"
+                   "QAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAAgQQAAIEEAACBBAAA"
+                   "OpiVmgAKP_ku6ME6+lVNsBSQk4R_fo5ZOhLZ4rhRvtKBbjcxJgj58QaR0EwwyEO0OfLD6Bb3LSE+pDR4ChSV_N2to20fg+"
+                   "ydClUUYq4wyoMXWVRdd8hzYSZJ01R3Wqq4ljbQwYTYsJUeqp35lPtez3Ef4PX0mK7RCkkz0ymTPLTRVGjneOcy6QLUUZYh"
+                   "q2u3GTrYre1_WLkanZPLxXkmBVbk9c_Ib3IBHtEU5oQaHEyg1u3Sqjs30QZi0WMZ19hqxwDW17IPVkkKJuqBf5uqV14gst"
+                   "xOoiZlJrlHoXx7eQzw=",
+            "assert": {
+                "version": 3,
+                "name": "Doomed Trog",
+                "active_emote_ids": [
+                    "a6256680-028f-fe4b-ba30-4ebe95536c05",
+                    "2424e11f-dfa3-964e-84b6-78ae146fb4a0",
+                    "5b8dcc49-823e-7c41-a474-130c3210ed0e",
+                    "7cb0fa05-bdcb-484f-a90d-1e0285257f37",
+                    "6b68db47-e0fb-2742-9545-18ab8c32a0c5",
+                    "d655175d-f21c-d849-9274-d51dd6aaae25",
+                    "8db43061-362c-2547-aaa7-7e653ed7b3dc",
+                    "47f83d7d-262b-b442-924c-f4ca64cf2d34",
+                    "551a39de-39cc-ba40-b514-65886adaedc6",
+                    "4eb62b7b-5fd6-2e46-a764-f2f15e498155",
+                    "b93d73f2-1bdc-8047-b445-39a106871328",
+                    "35bb74aa-8ecd-f441-98b4-58c675f61ab1",
+                    "c035b5ec-83d5-9242-89ba-a05fe6ea95d7",
+                    "882cb713-a889-9949-ae51-e85f1ede433c"
+                ]
+            }
+        },
+        id="Doomed Trog with all Status Effects - bp(v3)"
+    )
 ]
 
 
@@ -106,7 +152,7 @@ def test_decode(input_data):
     # Test that various parameters decode as expected.
     bp = TSCreature()
     bp.decode_url(input_data["url"])
-    assert_data(bp.data, input_data["assert"])
+    assert_data(dict(bp.data), input_data["assert"])
 
 
 @pytest.mark.parametrize("input_data", TEST_CASES)

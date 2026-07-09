@@ -5,8 +5,6 @@ https://talespire.com/url-scheme
 """
 from __future__ import annotations
 
-import base64
-
 from ts_encoding.common import TSCodingBase
 
 DEFAULT_STAT_VERSION = 1 # This is the default version of new stats being created.
@@ -89,7 +87,7 @@ class TSStatsLink(TSCodingBase):
             else:
                 encoded_name = name.encode("utf-8")
                 self._pack_u8(len(encoded_name))
-                self._binary_data.extend(encoded_name)
+                self._output_data.extend(encoded_name)
 
     def encode_url(self, match_input_version: bool = True, force_encode_version: int | None = None) -> str:
         """

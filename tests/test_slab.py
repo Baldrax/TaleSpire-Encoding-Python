@@ -1,7 +1,6 @@
 """Tests for TaleSpire slab decoding and encoding."""
 
 import pytest
-
 from ts_encoding import TSSlab
 
 TEST_CASES = [
