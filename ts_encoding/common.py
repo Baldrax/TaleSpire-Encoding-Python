@@ -28,7 +28,8 @@ class TSCodingBase:
         self._version = 0
         self._encode_version = 2
         self._code = None
-        self._binary_data = bytes
+        self._input_data: bytes = bytes()
+        self._output_data: bytearray = bytearray()
         self._offset = 0
 
     def _init_data(self) -> None:
@@ -61,7 +62,7 @@ class TSCodingBase:
         Subclasses are responsible for setting ``self._code`` before calling
         this method.
         """
-        self._binary_data = base64.b64decode(self._code)  # Decode the encoded string into binary data
+        self._input_data = base64.b64decode(self._code)  # Decode the encoded string into binary data
         self._offset = 0  # Reset the offset index of the binary data
         self._decode_steps()
 
@@ -80,10 +81,10 @@ class TSCodingBase:
         Subclasses provide the actual packing work in ``_encode_steps`` and
         decide how to expose ``self._code`` to callers.
         """
-        self._binary_data = bytearray()
+        self._output_data = bytearray()
         self._encode_steps()
         if do_b64encode:
-            self._code = base64.b64encode(self._binary_data)
+            self._code = base64.b64encode(self._output_data)
 
     def _encode_steps(self) -> None:
         """
@@ -111,31 +112,31 @@ class TSCodingBase:
         elif match_input_version:
             self._encode_version = self._version
         self._encode(do_b64encode=False)
-        encoded_data = base64.b64encode(bytes(self._binary_data)).decode().replace("/", "_")
+        encoded_data = base64.b64encode(bytes(self._output_data)).decode().replace("/", "_")
         url = f"talespire://{url_key}/{encoded_data}"
         return url
 
     def _unpack_u8(self) -> int:
         """Unpacks a u8 - Unsigned 8-bit integer (1 byte)"""
-        result, = struct.unpack_from("<B", self._binary_data, self._offset)
+        result, = struct.unpack_from("<B", self._input_data, self._offset)
         self._offset += 1
         return result
 
     def _unpack_u16(self) -> int:
         """Unpacks a u16 - Unsigned Short Integer (2 bytes)"""
-        result, = struct.unpack_from("<H", self._binary_data, self._offset)
+        result, = struct.unpack_from("<H", self._input_data, self._offset)
         self._offset += 2
         return result
 
     def _unpack_u32(self) -> int:
         """Unpacks a u32 - Unsigned 32-bit Integer (4 bytes)"""
-        result, = struct.unpack_from("<I", self._binary_data, self._offset)
+        result, = struct.unpack_from("<I", self._input_data, self._offset)
         self._offset += 4
         return result
 
     def _unpack_u64(self) -> int:
         """Unpacks a u64 - Unsigned 64-bit integer (8 bytes)"""
-        result, = struct.unpack_from("<Q", self._binary_data, self._offset)
+        result, = struct.unpack_from("<Q", self._input_data, self._offset)
         self._offset += 8
         return result
 
@@ -149,25 +150,25 @@ class TSCodingBase:
         Returns:
             bytes: Raw UTF-8 bytes read from the stream.
         """
-        result, = struct.unpack_from(f"<{num_bytes}s", self._binary_data, self._offset)
+        result, = struct.unpack_from(f"<{num_bytes}s", self._input_data, self._offset)
         self._offset += num_bytes
         return result
 
     def _unpack_i32(self) -> int:
         """Unpacks an i32 - Signed 32-bit integer (4 bytes)"""
-        result, = struct.unpack_from("<i", self._binary_data, self._offset)
+        result, = struct.unpack_from("<i", self._input_data, self._offset)
         self._offset += 4
         return result
 
     def _unpack_uuid(self) -> str:
         """Unpacks a UUID - 128-bit identifier (16 bytes)"""
-        result, = struct.unpack_from("16s", self._binary_data, self._offset)
+        result, = struct.unpack_from("16s", self._input_data, self._offset)
         self._offset += 16
         return str(uuid.UUID(bytes=result))
 
     def _unpack_slab_uuid(self) -> str:
         """Unpacks a slab UUID - 128-bit identifier (16 bytes, mixed-endian layout)"""
-        fields = struct.unpack_from("<IHH8B", self._binary_data, self._offset)
+        fields = struct.unpack_from("<IHH8B", self._input_data, self._offset)
         self._offset += 16
         asset_uuid = uuid.UUID(
             fields=(
@@ -188,7 +189,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data += struct.pack("<B", value)
+        self._output_data.extend(struct.pack("<B", value))
 
     def _pack_u16(self, value: int) -> None:
         """
@@ -197,7 +198,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data += struct.pack("<H", value)
+        self._output_data.extend(struct.pack("<H", value))
 
     def _pack_u32(self, value: int) -> None:
         """
@@ -206,7 +207,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data += struct.pack("<I", value)
+        self._output_data.extend(struct.pack("<I", value))
 
     def _pack_u64(self, value: int) -> None:
         """
@@ -215,7 +216,7 @@ class TSCodingBase:
         Args:
             value: The integer value to pack.
         """
-        self._binary_data += struct.pack("<Q", value)
+        self._output_data.extend(struct.pack("<Q", value))
 
     def _pack_uuid(self, uuid_str: str) -> None:
         """
@@ -224,7 +225,7 @@ class TSCodingBase:
         Args:
             uuid_str: The UUID string.
         """
-        self._binary_data += uuid.UUID(uuid_str).bytes
+        self._output_data.extend(uuid.UUID(uuid_str).bytes)
 
     def _pack_slab_uuid(self, uuid_str: str):
         """
@@ -237,9 +238,11 @@ class TSCodingBase:
 
         node_bytes = fields[5].to_bytes(6, byteorder="big")
 
-        self._binary_data += struct.pack(
+        self._output_data.extend(
+            struct.pack(
             "<IHH8B",
             fields[0], fields[1], fields[2], fields[3], fields[4], *node_bytes
+            )
         )
 
     def _pack_i32(self, value: int):
@@ -249,4 +252,4 @@ class TSCodingBase:
         Args:
             value: The integer to pack.
         """
-        self._binary_data += struct.pack("<i", value)
+        self._output_data.extend(struct.pack("<i", value))

@@ -82,7 +82,7 @@ class TSSlab(TSCodingBase):
     def _decompress_data(self) -> None:
         """Decompress the gzip-compressed slab payload."""
         try:
-            self._binary_data = gzip.decompress(self._binary_data)
+            self._input_data = gzip.decompress(self._input_data)
         except gzip.BadGzipFile:
             raise BadSlabCode("Failed to decompress the slab code, corrupt code or not a TS Slab Code.")
 
@@ -122,10 +122,10 @@ class TSSlab(TSCodingBase):
         """Decode v1 slab instances with position, size, and rotation data."""
         for asset in self.data["layouts"]:
             for n in range(asset["instance_count"]):
-                pos = struct.unpack_from("<3f", self._binary_data, self._offset)  # 3 floats
+                pos = struct.unpack_from("<3f", self._input_data, self._offset)  # 3 floats
                 self._offset += 12
 
-                size = struct.unpack_from("<3f", self._binary_data, self._offset)  # 3 floats
+                size = struct.unpack_from("<3f", self._input_data, self._offset)  # 3 floats
                 self._offset += 12
 
                 rot = self._unpack_u8()
@@ -175,7 +175,7 @@ class TSSlab(TSCodingBase):
         if force_version:
             self._force_version = force_version
         self._encode()
-        if len(self._binary_data) > SLAB_SIZE_LIMIT and not ignore_limit:
+        if len(self._output_data) > SLAB_SIZE_LIMIT and not ignore_limit:
             raise SlabExceedsSizeLimit("Slab exceeds TaleSpire size limit of 30kB (30720 bytes) binary data!")
         return self._code.decode("ascii")
 
@@ -204,7 +204,7 @@ class TSSlab(TSCodingBase):
         else:
             self._encode_instances_v2()
 
-        self._binary_data = gzip.compress(self._binary_data, compresslevel=9)
+        self._output_data = bytearray(gzip.compress(self._output_data, compresslevel=9))
 
     def _encode_layouts(self) -> None:
         """Encode layout UUIDs, instance counts, and reserved values."""
@@ -227,10 +227,10 @@ class TSSlab(TSCodingBase):
                 size = (data["size_x"], data["size_y"], data["size_z"])
                 rot = int(data["degrees"]/22.5)
 
-                self._binary_data += struct.pack("<3f", *pos)
-                self._binary_data += struct.pack("<3f", *size)
+                self._output_data.extend(struct.pack("<3f", *pos))
+                self._output_data.extend(struct.pack("<3f", *size))
                 self._pack_u8(rot)
-                self._binary_data += struct.pack("3x")  # 3 bytes of empty data
+                self._output_data.extend(struct.pack("3x"))  # 3 bytes of empty data
 
     def _encode_instances_v2(self) -> None:
         """Encode v2 slab instances into packed transform values."""

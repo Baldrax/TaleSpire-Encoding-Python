@@ -87,7 +87,7 @@ class TSStatsLink(TSCodingBase):
             else:
                 encoded_name = name.encode("utf-8")
                 self._pack_u8(len(encoded_name))
-                self._binary_data += encoded_name
+                self._output_data.extend(encoded_name)
 
     def encode_url(self, match_input_version: bool = True, force_encode_version: int | None = None) -> str:
         """
