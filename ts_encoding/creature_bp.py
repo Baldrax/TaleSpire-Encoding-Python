@@ -9,12 +9,13 @@ import struct
 from typing import TypeAlias, TypedDict
 
 from ts_encoding.common import TSCodingBase
+from ts_encoding.exceptions import UnsupportedCreatureBlueprintVersion
 
-# The reason the DEFAULT_BP_VERSION is 1 instead of 2 is, it is not currently possible to create a v2 blueprint
-# outside of TaleSpire. It requires a Content Pack UUID which is not readily available outside of TaleSpire.
+# The reason the DEFAULT_BP_VERSION is 1 instead of 3 is, it is not currently possible to create a v2 or v3 blueprint
+# outside TaleSpire. It requires a Content Pack UUID which is not readily available outside TaleSpire.
 # v1 does not require the Content Pack UUID but only supports stock minis, nothing from external repositories.
 DEFAULT_BP_VERSION = 1 # This is the default version of new Blueprints being created.
-BP_VERSIONS = [1, 2] # List of supported versions
+BP_VERSIONS = [1, 2, 3] # List of supported versions
 
 
 class CreatureStat(TypedDict):
@@ -98,8 +99,7 @@ class TSCreature(TSCodingBase):
         Each step is broken down to a single line or method for ease of debugging and updating the schema.
         After this is run the entire blueprint should be decoded and stored in `self.data`.
         """
-        self._version = self._unpack_u16()  # Unpack the version of the blueprint so we know which schema to use.
-        self.data["version"] = self._version
+        self._decode_version()
         self._decode_name()
         self._decode_content_packs()
         self._decode_morph_ids()
@@ -111,6 +111,16 @@ class TSCreature(TSCodingBase):
         self._decode_torch_hide_fly()
         self._decode_slot_overrides()
         self._decode_active_emote_ids()
+
+    def _decode_version(self) -> None:
+        """Unpack and validate the blueprint version."""
+        self._version = self._unpack_u16()  # Unpack the version of the blueprint so we know which schema to use.
+        if self._version not in BP_VERSIONS:
+            raise UnsupportedCreatureBlueprintVersion(
+                f"Version ({self._version}) is not supported, "
+                f"valid blueprint versions are [{', '.join(str(x) for x in BP_VERSIONS)}]"
+            )
+        self.data["version"] = self._version
 
     def _decode_name(self) -> None:
         """
@@ -197,7 +207,7 @@ class TSCreature(TSCodingBase):
         if self._version < 3:
             return
 
-        packed_morph_ranges = self._binary_data[self._offset:self._offset + 12]
+        packed_morph_ranges = self._input_data[self._offset:self._offset + 12]
         self._offset += 12
 
         packed_ranges = int.from_bytes(packed_morph_ranges, byteorder="little")
@@ -218,12 +228,12 @@ class TSCreature(TSCodingBase):
         Their meaning is not known, but retaining them allows round-tripping
         blueprints without discarding data.
         """
-        reserved0 = struct.unpack_from("<8H", self._binary_data, self._offset)  # Unpack 8 u16 values
+        reserved0 = struct.unpack_from("<8H", self._input_data, self._offset)  # Unpack 8 u16 values
         self._offset += 16
         # Store the u16 values in "reserved0" of the data
         self.data["reserved0"] = reserved0
 
-        reserved1 = struct.unpack_from("<3B", self._binary_data, self._offset)  # Unpack 3 u8 values
+        reserved1 = struct.unpack_from("<3B", self._input_data, self._offset)  # Unpack 3 u8 values
         self._offset += 3
         # Store the u16 values in "reserved0" of the data
         self.data["reserved1"] = reserved1
@@ -297,7 +307,7 @@ class TSCreature(TSCodingBase):
         Returns:
             tuple: A tuple containing two floats ( Value, Max Value )
         """
-        value, v_max = struct.unpack_from("<ff", self._binary_data, self._offset)
+        value, v_max = struct.unpack_from("<ff", self._input_data, self._offset)
         self._offset += 8
         return value, v_max
 
@@ -315,6 +325,7 @@ class TSCreature(TSCodingBase):
         self._encode_morph_ids()
         self._pack_u8(self.data["active_morph_index"])
         self._encode_morph_scales()
+        self._encode_morph_ranges()
         self._encode_reserved()
         self._encode_stats()
         self._encode_torch_hide_fly()
@@ -348,7 +359,7 @@ class TSCreature(TSCodingBase):
 
         encoded_name = name.encode("utf-8")
         self._pack_u8(len(encoded_name))
-        self._binary_data += encoded_name
+        self._output_data.extend(encoded_name)
 
     def _encode_content_packs(self) -> None:
         """Encode v2 content-pack URIs and append them to the binary data."""
@@ -365,7 +376,7 @@ class TSCreature(TSCodingBase):
                 raise ValueError(f"URI exceeds 65535 bytes: {uri}")
 
             self._pack_u16(len(encoded_uri))
-            self._binary_data += encoded_uri
+            self._output_data.extend(encoded_uri)
 
     def _encode_morph_ids(self) -> None:
         """Encode morph IDs and optional content-pack indexes."""
@@ -382,12 +393,23 @@ class TSCreature(TSCodingBase):
         for i, scale in enumerate(self.data["morph_scales"]):
             scale_bits = int(scale * 4) & 0b111111
             packed_morph_scales |= (scale_bits << (i * 6))
-        self._binary_data += struct.pack("<Q", packed_morph_scales)
+        self._output_data.extend(struct.pack("<Q", packed_morph_scales))
+
+    def _encode_morph_ranges(self) -> None:
+        """Pack up to ten morph scales into a 12 byte bit-packed value."""
+        if self._version < 3:
+            return
+        packed_morph_ranges = 0
+        for i, range_value in enumerate(self.data["morph_ranges"]):
+            print(f"{i} - encoding: {range_value}")
+            range_bits = int(range_value * 10) & 0b111111111
+            packed_morph_ranges |= (range_bits << (i * 9))
+        self._output_data.extend(packed_morph_ranges.to_bytes(12, "little"))
 
     def _encode_reserved(self) -> None:
         """Pack preserved reserved values back into the binary data."""
         reserved = self.data["reserved0"] + self.data["reserved1"]
-        self._binary_data += struct.pack("<8H3B", *reserved)
+        self._output_data.extend(struct.pack("<8H3B", *reserved))
 
     def _encode_stats(self) -> None:
         """Pack all creature stat value and max pairs."""
@@ -426,4 +448,4 @@ class TSCreature(TSCodingBase):
             stat_tuple: A tuple containing two floats ( Value, Max Value )
         """
         value, v_max = stat_tuple
-        self._binary_data += struct.pack("<ff", value, v_max)
+        self._output_data.extend(struct.pack("<ff", value, v_max))

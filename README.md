@@ -5,7 +5,7 @@ This is a Python package for encoding and decoding TaleSpire data.
 It currently supports the following encoding types:
 
 - Slabs (v1, v2)
-- Creature Blueprints (v1, v2)
+- Creature Blueprints (v1, v2, v3)
 - Stats Links (v1)
 
 It also contains tools for reading in TaleSpire Assets. This requires a path to the
