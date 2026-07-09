@@ -63,6 +63,12 @@ def get_index_dicts(ts_basedir: Path | str) -> dict:
 
 
 class TSAssetLib:
+    """
+    Load and index TaleSpire assets from an installed TaleSpire directory.
+
+    The library reads Taleweaver content-pack indexes, optionally filters by
+    asset type, and exposes the resulting assets by UUID or as a list.
+    """
 
     # This is the default list of asset loaded as well as the valid types excepted.
     default_asset_filter = ["Tiles", "Props", "Creatures", "Music"]
@@ -87,6 +93,7 @@ class TSAssetLib:
         self._build_asset_uuid_dict()
 
     def _build_asset_uuid_dict(self) -> None:
+        """Build the UUID lookup table for every asset in the selected indexes."""
         for index_name in self.index_names:
             index_path = Path(self.index_dicts[index_name]["path"])
             index_dict = self.index_dicts[index_name]["index"]
@@ -114,10 +121,14 @@ class TSAssetLib:
 
     def asset(self, asset_uuid: str) -> TSAsset:
         """
-        Given a UUID return the asset.
+        Return the asset with the given UUID.
 
         Args:
-            asset_uuid: The TaleSpire asset UUID
+            asset_uuid: The TaleSpire asset UUID.
+
+        Returns:
+            The matching asset, or None if the UUID is not present in the
+            loaded asset indexes.
         """
         asset = self.asset_uuid_dict.get(asset_uuid, None)
         return asset
@@ -128,8 +139,16 @@ class TSAssetLib:
 
 
 class TSAsset:
+    """A TaleSpire asset entry loaded from a content-pack index."""
 
     def __init__(self, asset_dict, asset_type):
+        """
+        Initialize an asset from its TaleSpire index entry.
+
+        Args:
+            asset_dict: Raw asset dictionary from an index.json file.
+            asset_type: TaleSpire asset category, such as Tiles or Props.
+        """
         self.asset_dict = asset_dict
         self.asset_type = asset_type
         self.id = asset_dict["Id"].lower()
@@ -138,8 +157,16 @@ class TSAsset:
 
 
 class TSIconAsset(TSAsset):
+    """A TaleSpire asset entry that includes icon-atlas metadata."""
 
     def __init__(self, asset_dict, asset_type):
+        """
+        Initialize an icon asset and extract its atlas region.
+
+        Args:
+            asset_dict: Raw asset dictionary from an index.json file.
+            asset_type: TaleSpire asset category, such as Tiles or Props.
+        """
         super().__init__(asset_dict, asset_type)
         self.icon_atlas_index = asset_dict["Icon"]["AtlasIndex"]
         self.icon_atlas = ""

@@ -1,3 +1,5 @@
+"""Tests for loading TaleSpire asset indexes and asset metadata."""
+
 import pytest
 
 from collections.abc import Mapping
@@ -75,6 +77,7 @@ LIBRARY = None
 
 @pytest.fixture(scope="session")
 def talespire_path():
+    """Provide a local TaleSpire install path or skip asset tests."""
     path = find_talespire_path()
 
     if not path:
@@ -84,6 +87,7 @@ def talespire_path():
 
 
 def test_index_loading(talespire_path):
+    """Verify that discovered TaleSpire asset index paths exist."""
     index_paths = assets.get_asset_index_paths(talespire_path)
 
     passed = True
@@ -95,6 +99,7 @@ def test_index_loading(talespire_path):
     assert passed
 
 def test_library_load(talespire_path):
+    """Verify that the asset library can load from a TaleSpire install."""
     global LIBRARY
     LIBRARY = TSAssetLib(talespire_path)
 
@@ -133,6 +138,7 @@ def assert_dict_subset(expected: Mapping, actual: Mapping, path: str = "") -> No
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_asset_dict(input_data):
+    """Verify expected asset metadata is present for known asset UUIDs."""
     global LIBRARY
     if LIBRARY is None:
         pytest.skip("Library not loaded")

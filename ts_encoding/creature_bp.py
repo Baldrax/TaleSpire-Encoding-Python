@@ -18,7 +18,10 @@ BP_VERSIONS = [1, 2] # List of supported versions
 
 class TSCreature(TSCodingBase):
     """
-    A Class to Decode and Encode a TaleSpire Creature Blueprint
+    Decode and encode TaleSpire creature blueprint URLs.
+
+    Decoded blueprint data is stored in ``data`` using plain Python values so
+    callers can inspect or modify it before encoding a new URL.
     """
 
     def _init_data(self) -> None:
@@ -73,7 +76,10 @@ class TSCreature(TSCodingBase):
 
     def _decode_name(self) -> None:
         """
-        Decodes the name of the creature if it has been set.
+        Decode the optional custom creature name into ``data["name"]``.
+
+        TaleSpire stores a byte value of 255 when the creature has no custom
+        name. Any encoded name longer than the known limit raises ValueError.
         """
         num_bytes = self._unpack_u8()
         if num_bytes == 255:  # if the value is 255 that means the name has not been manually set, skip decoding.
@@ -86,7 +92,10 @@ class TSCreature(TSCodingBase):
 
     def _decode_content_packs(self) -> None:
         """
-        Decodes the Content Packs.
+        Decode v2 content-pack URIs into ``data["content_packs"]``.
+
+        Version 1 blueprints do not include content-pack data and are left
+        unchanged.
         """
         if self._version < 2:  # This is only implemented in v2+ of the schema.
             return
@@ -104,7 +113,9 @@ class TSCreature(TSCodingBase):
 
     def _decode_morph_ids(self) -> None:
         """
-        Decode the Morph IDs, there is always at least one of these, the active ID of the creature.
+        Decode morph IDs and optional content-pack indexes.
+
+        There is always at least one morph ID: the active creature appearance.
         """
         num_morph_ids = self._unpack_u8()  # Get the number of Morph IDs, there should be at least 1.
         content_pack_index = None
@@ -120,7 +131,9 @@ class TSCreature(TSCodingBase):
 
     def _decode_morph_scales(self) -> None:
         """
-        Decode the Morph Scales, this is the scale of the creature for each morph depicted.
+        Decode packed morph scales into ``data["morph_scales"]``.
+
+        TaleSpire stores up to ten scales as 6-bit values inside one u64.
         """
         # Parse the packed-morph-scales (u64)
         packed_morph_scales = self._unpack_u64()
@@ -138,8 +151,10 @@ class TSCreature(TSCodingBase):
 
     def _decode_reserved(self) -> None:
         """
-        Decodes the reserved values in the creature.
-        No Idea what these are for.
+        Decode reserved creature fields that are currently preserved as-is.
+
+        Their meaning is not known, but retaining them allows round-tripping
+        blueprints without discarding data.
         """
         reserved0 = struct.unpack_from("<8H", self._binary_data, self._offset)  # Unpack 8 u16 values
         self._offset += 16
@@ -199,8 +214,10 @@ class TSCreature(TSCodingBase):
 
     def _decode_active_emote_ids(self) -> None:
         """
-        Decode the active emote ids.
-        These store the persistent state of certain emotes, so far this just appears to be the "knockdown"/prone emote.
+        Decode active emote IDs into ``data["active_emote_ids"]``.
+
+        These store persistent emote states; currently observed data appears
+        to represent the knockdown/prone emote.
         """
         num_active_emotes = self._unpack_u8()  # The number of active emotes.
         active_emote_ids = []
@@ -260,7 +277,7 @@ class TSCreature(TSCodingBase):
             force_encode_version=force_encode_version)
 
     def _encode_name(self) -> None:
-        """Encodes the name and packs it into the binary data."""
+        """Encode the optional creature name and append it to the binary data."""
         name = self.data["name"]
 
         if name is None or name == "":
@@ -272,7 +289,7 @@ class TSCreature(TSCodingBase):
         self._binary_data.extend(encoded_name)
 
     def _encode_content_packs(self) -> None:
-        """Encodes and packs the content packs into the binary data."""
+        """Encode v2 content-pack URIs and append them to the binary data."""
         if self._encode_version < 2:
             return
 
@@ -289,7 +306,7 @@ class TSCreature(TSCodingBase):
             self._binary_data.extend(encoded_uri)
 
     def _encode_morph_ids(self) -> None:
-        """Packs the morph ids into the binary data."""
+        """Encode morph IDs and optional content-pack indexes."""
         morph_ids = self.data["morph_ids"]
         self._pack_u8(len(morph_ids))
         for content_pack_index, morph_id in morph_ids:
@@ -298,7 +315,7 @@ class TSCreature(TSCodingBase):
             self._pack_uuid(morph_id)
 
     def _encode_morph_scales(self) -> None:
-        """Packs the morph scales into the binary data."""
+        """Pack up to ten morph scales into a single u64."""
         packed_morph_scales = 0
         for i, scale in enumerate(self.data["morph_scales"]):
             scale_bits = int(scale * 4) & 0b111111
@@ -306,12 +323,12 @@ class TSCreature(TSCodingBase):
         self._binary_data.extend(struct.pack("<Q", packed_morph_scales))
 
     def _encode_reserved(self) -> None:
-        """Packs the reserved data into the binary data."""
+        """Pack preserved reserved values back into the binary data."""
         reserved = self.data["reserved0"] + self.data["reserved1"]
         self._binary_data.extend(struct.pack("<8H3B", *reserved))
 
     def _encode_stats(self) -> None:
-        """Packs the stats value and max values into the binary data."""
+        """Pack all creature stat value and max pairs."""
         for stat in self.data["stats"]:
             self._pack_stat((stat["value"], stat["max"]))
 
@@ -325,7 +342,7 @@ class TSCreature(TSCodingBase):
         self._pack_u8(state)
 
     def _encode_slot_overrides(self) -> None:
-        """Packs the slot overrides into the binary data."""
+        """Pack emote slot override IDs and indexes."""
         slot_overrides = self.data["slot_overrides"]
         self._pack_u8(len(slot_overrides))
         for slot in slot_overrides:
@@ -333,7 +350,7 @@ class TSCreature(TSCodingBase):
             self._pack_u16(slot["index"])
 
     def _encode_active_emote_ids(self) -> None:
-        """Packs the active emote ids into the binary_data."""
+        """Pack active emote IDs into the binary data."""
         active_emote_ids = self.data["active_emote_ids"]
         self._pack_u8(len(active_emote_ids))
         for emote_id in active_emote_ids:

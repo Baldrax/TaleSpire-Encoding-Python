@@ -1,3 +1,5 @@
+"""Miscellaneous package metadata tests."""
+
 import tomllib
 
 from pathlib import Path

@@ -22,6 +22,7 @@ class TSCodingBase:
     """
 
     def __init__(self):
+        """Initialize the shared encoder and decoder state."""
         self.data = {}
         self._init_data()
         self._version = 0
@@ -55,8 +56,10 @@ class TSCodingBase:
 
     def _decode(self) -> None:
         """
-        Preps self._code into self._binary_data then runs self._decode_steps()
-        It is up to the subclass to set self._code
+        Decode ``self._code`` from base64 into binary data and run decode steps.
+
+        Subclasses are responsible for setting ``self._code`` before calling
+        this method.
         """
         self._binary_data = base64.b64decode(self._code)  # Decode the encoded string into binary data
         self._offset = 0  # Reset the offset index of the binary data
@@ -72,8 +75,10 @@ class TSCodingBase:
 
     def _encode(self, do_b64encode: bool = True) -> None:
         """
-        Resets self._binary_data, runs self._encode_steps and encodes the new binary data to self._code
-        It is up to the subclass to reveal self._code to the user or application.
+        Build binary data from ``self.data`` and optionally base64-encode it.
+
+        Subclasses provide the actual packing work in ``_encode_steps`` and
+        decide how to expose ``self._code`` to callers.
         """
         self._binary_data = bytearray()
         self._encode_steps()
@@ -142,7 +147,7 @@ class TSCodingBase:
             num_bytes (int): Number of bytes to read from the stream.
 
         Returns:
-            str: Decoded UTF-8 string
+            bytes: Raw UTF-8 bytes read from the stream.
         """
         result, = struct.unpack_from(f"<{num_bytes}s", self._binary_data, self._offset)
         self._offset += num_bytes

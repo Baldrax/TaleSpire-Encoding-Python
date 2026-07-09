@@ -13,7 +13,12 @@ DEFAULT_STAT_VERSION = 1 # This is the default version of new stats being create
 STAT_VERSIONS = [1] # List of supported versions
 
 class TSStatsLink(TSCodingBase):
-    """Class to Encode and Decode TaleSpire Stat Name Links."""
+    """
+    Decode and encode TaleSpire stat-name URLs.
+
+    Stat names are stored in ``data["names"]`` with ``None`` used for unnamed
+    slots.
+    """
 
     def _init_data(self) -> None:
         """
@@ -47,6 +52,7 @@ class TSStatsLink(TSCodingBase):
         self._decode_names()
 
     def _decode_names(self) -> None:
+        """Decode stat names into ``data["names"]``."""
         num_stats = self.data["num_stats"]
         stat_names = []
         for n in range(num_stats):

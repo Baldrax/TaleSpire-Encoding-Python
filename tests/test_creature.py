@@ -1,3 +1,5 @@
+"""Tests for TaleSpire creature blueprint decoding and encoding."""
+
 import pytest
 from ts_encoding import TSCreature
 
@@ -88,6 +90,7 @@ TEST_CASES = [
 
 
 def assert_data(data: dict, assert_dict: dict):
+    """Assert that decoded creature data contains expected values."""
     for key, value in assert_dict.items():
         if key == "stats":
             for stat_index, stat_values in value.items():
@@ -99,6 +102,7 @@ def assert_data(data: dict, assert_dict: dict):
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_decode(input_data):
+    """Verify creature blueprint URLs decode into expected data."""
     # Test that various parameters decode as expected.
     bp = TSCreature()
     bp.decode_url(input_data["url"])
@@ -107,6 +111,7 @@ def test_decode(input_data):
 
 @pytest.mark.parametrize("input_data", TEST_CASES)
 def test_encode(input_data):
+    """Verify creature blueprint data re-encodes to the original URL."""
     # Test that re-encoding the data results in the same URL
     bp = TSCreature()
     original_url = input_data["url"]
