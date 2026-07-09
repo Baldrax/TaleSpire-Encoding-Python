@@ -40,6 +40,7 @@ class CreatureData(TypedDict):
     morph_ids: list[MorphId]
     active_morph_index: int
     morph_scales: list[float]
+    morph_ranges: list[float]
     reserved0: list[int] | tuple[int, ...]
     reserved1: list[int] | tuple[int, ...]
     stats: list[CreatureStat]
@@ -70,6 +71,7 @@ class TSCreature(TSCodingBase):
             "morph_ids": [],
             "active_morph_index": 0,
             "morph_scales": [1.0] * 10,
+            "morph_ranges": [6.0] * 10,
             "reserved0": [0] * 8,
             "reserved1": [0] * 3,
             "stats": [{"max": 0, "value": 0} for _ in range(9)],
@@ -103,6 +105,7 @@ class TSCreature(TSCodingBase):
         self._decode_morph_ids()
         self.data["active_morph_index"] = self._unpack_u8()  # Unpack and store the active morph index.
         self._decode_morph_scales()
+        self._decode_morph_ranges()
         self._decode_reserved()
         self._decode_stats()
         self._decode_torch_hide_fly()
@@ -183,6 +186,30 @@ class TSCreature(TSCodingBase):
 
         # Set the extracted scales
         self.data["morph_scales"] = morph_scales
+
+    def _decode_morph_ranges(self) -> None:
+        """
+        Supported in BP version 3+
+        Decode packed morph ranges into ``data["morph_ranges"]``.
+
+        TaleSpire stores up to ten ranges in a 12 byte bit-packed value.
+        """
+        if self._version < 3:
+            return
+
+        packed_morph_ranges = self._binary_data[self._offset:self._offset + 12]
+        self._offset += 12
+
+        packed_ranges = int.from_bytes(packed_morph_ranges, byteorder="little")
+
+        morph_ranges = []
+        for n in range(10):  # Up to 10 morphs
+            # Extract the nth 9-bit segment
+            range_bits = (packed_ranges >> (9 * n)) & 0b111111111  # Mask 9 bits
+            # Scale the value
+            morph_ranges.append(range_bits / 10.0)
+
+        self.data["morph_ranges"] = morph_ranges
 
     def _decode_reserved(self) -> None:
         """
