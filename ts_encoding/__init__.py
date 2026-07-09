@@ -10,6 +10,7 @@ from .exceptions import (
     InvalidAssetType,
     InvalidTaleSpireDirectory,
     SlabExceedsSizeLimit,
+    UnsupportedCreatureBlueprintVersion,
     UnsupportedSlabVersion,
 )
 from .slab import TSSlab
@@ -23,6 +24,7 @@ _CORE_API = [
 ]
 
 _EXCEPTIONS_API = [
+    "UnsupportedCreatureBlueprintVersion",
     "SlabExceedsSizeLimit",
     "BadSlabCode",
     "UnsupportedSlabVersion",

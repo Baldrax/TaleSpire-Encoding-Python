@@ -7,6 +7,9 @@ class TSEncodingException(Exception):
 
 # Creature Blueprint Exceptions
 # TODO: Replace generic exceptions in creature_bp.py with specific exceptions
+class UnsupportedCreatureBlueprintVersion(TSEncodingException):
+    """Raised when the Creature Blueprint URL is an unsupported version."""
+    pass
 
 # Slab Exceptions
 class SlabExceedsSizeLimit(TSEncodingException):
